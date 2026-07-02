@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ CYBER TEMPLAR: Guardianes del Último Nodo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f0d070;
+    --gold-dim: #7a6020;
+    --blue-neon: #00c8ff;
+    --blue-dark: #003a5c;
+    --blue-mid: #0077aa;
+    --purple: #6a0dad;
+    --purple-light: #b44aff;
+    --red-danger: #ff3333;
+    --green-ok: #00ff88;
+    --bg-deep: #04080f;
+    --bg-panel: #080e1a;
+    --bg-card: #0c1424;
+    --text-main: #e8d8b0;
+    --text-dim: #8a7a5a;
+    --border-glow: rgba(201,168,76,0.4);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg-deep);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::after {
+    content:''; position:fixed; inset:0; z-index:999; pointer-events:none;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px);
+  }
+
+  #app { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:16px; }
+
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  /* ══ BOTÓN PANTALLA COMPLETA (fijo) ══ */
+  #fullscreen-btn-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #fullscreen-btn {
+    background: rgba(8,14,26,0.92);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(201,168,76,0.3);
+    transition: all 0.25s ease;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #fullscreen-btn:hover {
+    background: rgba(201,168,76,0.15);
+    box-shadow: 0 0 20px rgba(201,168,76,0.5);
+    transform: scale(1.03);
+  }
+  #fullscreen-btn .fs-icon {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+  .iframe-mode #fullscreen-btn .fs-text::after {
+    content: " (nueva ventana)";
+    font-size: 0.65rem;
+    opacity: 0.7;
+  }
+
+  /* ══ INTRO ══ */
+  #screen-intro {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 0;
+  }
+  #screen-intro.active { display: flex; }
+
+  .logo-main {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    background: linear-gradient(135deg, #c9a84c 0%, #f0d070 40%, #c9a84c 60%, #8a6010 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 18px rgba(201,168,76,0.7));
+    line-height: 1.15;
+    letter-spacing: 2px;
+  }
+  .logo-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.75rem, 2vw, 1rem);
+    color: var(--blue-neon);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    filter: drop-shadow(0 0 8px var(--blue-neon));
+  }
+  .ornament {
+    color: var(--gold);
+    font-size: 1.4rem;
+    opacity: 0.7;
+    display: block;
+    margin: 8px 0;
+    letter-spacing: 8px;
+  }
+
+  .knight-hero {
+    width: 140px; height: 140px; margin: 4px auto 8px;
+    filter: drop-shadow(0 0 20px rgba(0,200,255,0.5));
+    animation: floatKnight 3s ease-in-out infinite;
+  }
+  @keyframes floatKnight {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)}
+  }
+
+  .intro-lore {
+    font-family: 'Crimson Text', serif;
+    font-size: 1rem;
+    color: var(--text-main);
+    max-width: 560px;
+    line-height: 1.7;
+    margin: 0 auto 16px;
+    border-left: 2px solid var(--gold-dim);
+    padding-left: 14px;
+    text-align: left;
+    font-style: italic;
+  }
+
+  .name-zone {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    margin-bottom: 16px; width: 100%;
+  }
+  .name-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .name-input {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    padding: 10px 20px;
+    text-align: center;
+    width: 280px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .name-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(201,168,76,0.4);
+  }
+  .name-input::placeholder { color: var(--gold-dim); font-style: italic; }
+
+  .diff-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+  }
+  .diff-buttons {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .diff-btn {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--gold-dim);
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    padding: 8px 18px;
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .diff-btn:hover, .diff-btn.selected {
+    border-color: var(--gold);
+    color: var(--gold-light);
+    box-shadow: 0 0 10px rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .btn-start {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #7a4500, #c9a84c, #7a4500);
+    border: 2px solid var(--gold);
+    color: #000;
+    padding: 14px 40px;
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(201,168,76,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  .btn-start:hover {
+    box-shadow: 0 0 35px rgba(201,168,76,0.7), inset 0 1px 0 rgba(255,255,255,0.3);
+    transform: scale(1.03);
+  }
+
+  /* ══ GAME HUD ══ */
+  #screen-game.active { display: flex; flex-direction: column; gap: 12px; }
+
+  .hud {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 8px;
+    background: rgba(8,14,26,0.95);
+    border: 1px solid var(--gold-dim);
+    border-radius: 6px;
+    padding: 8px 14px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 40px rgba(0,0,0,0.5);
+  }
+  .hud-left, .hud-right { display: flex; flex-direction: column; gap: 4px; }
+  .hud-right { align-items: flex-end; }
+  .hud-name {
+    font-family: 'Cinzel', serif; font-size: 0.85rem;
+    color: var(--gold-light); letter-spacing: 2px;
+  }
+  .hud-level {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.75rem;
+    color: var(--blue-neon); letter-spacing: 1px;
+  }
+  .hud-coins {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    color: var(--gold);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .coin-icon { font-size: 1.2rem; animation: spinCoin 2s linear infinite; display: inline-block; }
+  @keyframes spinCoin { 0%{transform:rotateY(0)} 100%{transform:rotateY(360deg)} }
+
+  .hud-center { text-align: center; }
+  .progress-label {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.7rem;
+    color: var(--text-dim); letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .progress-track {
+    width: 180px; height: 10px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--gold-dim);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-neon));
+    border-radius: 99px;
+    transition: width 0.6s ease;
+    box-shadow: 0 0 8px var(--blue-neon);
+  }
+  .progress-text {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.7rem;
+    color: var(--blue-neon); margin-top: 3px;
+  }
+
+  .lives { display: flex; gap: 4px; }
+  .life { font-size: 1.1rem; transition: all 0.3s; }
+  .life.lost { opacity: 0.2; filter: grayscale(1); }
+
+  /* ══ SCENE ══ */
+  .scene-panel {
+    position: relative;
+    border: 1px solid var(--gold-dim);
+    border-radius: 6px;
+    overflow: hidden;
+    min-height: 160px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-panel);
+  }
+  .scene-bg {
+    position: absolute; inset: 0;
+    opacity: 0.25;
+    transition: all 1s ease;
+  }
+  .scene-content {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; padding: 16px; text-align: center;
+  }
+  .scene-icon { font-size: 3rem; filter: drop-shadow(0 0 12px currentColor); }
+  .scene-title {
+    font-family: 'Cinzel', serif; font-size: 1.1rem;
+    color: var(--gold-light); letter-spacing: 2px;
+  }
+  .scene-subtitle {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.85rem;
+    color: var(--blue-neon); letter-spacing: 2px;
+  }
+
+  /* ══ DIALOGUE ══ */
+  .dialogue-box {
+    background: rgba(8,14,26,0.97);
+    border: 1px solid var(--gold-dim);
+    border-radius: 6px;
+    padding: 16px 20px;
+    position: relative;
+  }
+  .dialogue-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .speaker-tag {
+    font-family: 'Cinzel', serif; font-size: 0.75rem;
+    color: var(--gold); letter-spacing: 3px; margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .dialogue-text {
+    font-family: 'Crimson Text', serif; font-size: 1.05rem;
+    color: var(--text-main); line-height: 1.7;
+  }
+
+  /* ══ QUESTION CARD ══ */
+  .question-card {
+    background: rgba(12,20,36,0.98);
+    border: 1px solid rgba(0,200,255,0.3);
+    border-radius: 6px;
+    padding: 18px 20px;
+    box-shadow: inset 0 0 40px rgba(0,0,30,0.5);
+    position: relative; overflow: hidden;
+  }
+  .question-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue-neon), transparent);
+  }
+  .question-number {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.72rem;
+    color: var(--blue-neon); letter-spacing: 3px; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .q-badge {
+    background: rgba(0,200,255,0.15);
+    border: 1px solid var(--blue-neon);
+    padding: 1px 8px; border-radius: 2px;
+  }
+
+  .options-grid { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px;
+    color: var(--text-main);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.95rem;
+    padding: 11px 16px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+    letter-spacing: 0.5px;
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(201,168,76,0.1);
+    border-color: var(--gold);
+    transform: translateX(4px);
+    box-shadow: -3px 0 0 var(--gold);
+  }
+  .option-btn .opt-letter {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-dim); font-size: 0.85rem;
+    width: 20px; flex-shrink: 0;
+  }
+  .option-btn.correct {
+    background: rgba(0,255,136,0.15);
+    border-color: var(--green-ok);
+    color: var(--green-ok);
+    box-shadow: 0 0 12px rgba(0,255,136,0.2);
+  }
+  .option-btn.wrong {
+    background: rgba(255,51,51,0.15);
+    border-color: var(--red-danger);
+    color: var(--red-danger);
+    box-shadow: 0 0 12px rgba(255,51,51,0.2);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-btn.selected-boss {
+    background: rgba(180,74,255,0.15);
+    border-color: var(--purple-light);
+    color: var(--purple-light);
+  }
+
+  /* ══ FEEDBACK ══ */
+  .feedback {
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: none;
+    font-family: 'Crimson Text', serif;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .feedback.correct-fb {
+    display: block;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid var(--green-ok);
+    color: #b0ffe0;
+  }
+  .feedback.wrong-fb {
+    display: block;
+    background: rgba(255,51,51,0.08);
+    border: 1px solid var(--red-danger);
+    color: #ffb0b0;
+  }
+  .fb-title {
+    font-family: 'Cinzel', serif; font-size: 0.8rem;
+    letter-spacing: 3px; margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .correct-fb .fb-title { color: var(--green-ok); }
+  .wrong-fb .fb-title { color: var(--red-danger); }
+
+  /* ══ COIN BURST ══ */
+  #coin-burst {
+    position: fixed; top: 60px; right: 20px; z-index: 100;
+    pointer-events: none; display: none;
+  }
+  .coin-particle {
+    position: absolute;
+    font-size: 1.4rem;
+    animation: coinFly 1s ease-out forwards;
+  }
+  @keyframes coinFly {
+    0%{opacity:1;transform:translateY(0) scale(1)}
+    100%{opacity:0;transform:translateY(-60px) scale(0.5)}
+  }
+
+  /* ══ NEXT BTN ══ */
+  .btn-next {
+    display: none;
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 11px 28px;
+    cursor: pointer;
+    border-radius: 4px;
+    letter-spacing: 2px;
+    transition: all 0.25s;
+    width: fit-content;
+    align-self: flex-end;
+    text-transform: uppercase;
+  }
+  .btn-next:hover {
+    background: rgba(201,168,76,0.15);
+    box-shadow: 0 0 16px rgba(201,168,76,0.4);
+  }
+  .btn-next.show { display: block; }
+
+  /* ══ BOSS ══ */
+  .boss-card {
+    background: rgba(50,0,80,0.6);
+    border: 2px solid var(--purple-light);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 0 30px rgba(180,74,255,0.3), inset 0 0 60px rgba(50,0,80,0.5);
+    position: relative; overflow: hidden;
+  }
+  .boss-card::before {
+    content:'';
+    position: absolute; inset:0;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 10px,
+      rgba(180,74,255,0.02) 10px, rgba(180,74,255,0.02) 11px
+    );
+    pointer-events: none;
+  }
+  .boss-header {
+    text-align: center; margin-bottom: 14px; position: relative; z-index:1;
+  }
+  .boss-icon { font-size: 3.5rem; display: block; margin-bottom: 4px;
+    animation: bossShake 0.5s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 16px var(--purple-light));
+  }
+  @keyframes bossShake {
+    0%{transform:rotate(-3deg) scale(1)} 100%{transform:rotate(3deg) scale(1.05)}
+  }
+  .boss-name {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1.2rem;
+    color: var(--purple-light);
+    filter: drop-shadow(0 0 8px var(--purple-light));
+    letter-spacing: 2px;
+  }
+  .boss-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem; color: #cc88ff; letter-spacing: 3px; margin-top: 2px;
+  }
+  .boss-hp-bar {
+    margin: 10px 0;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid var(--purple-light);
+    border-radius: 99px; height: 12px; overflow: hidden;
+    box-shadow: 0 0 8px rgba(180,74,255,0.4);
+  }
+  .boss-hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6a0dad, #b44aff);
+    border-radius: 99px;
+    transition: width 0.5s ease;
+    box-shadow: 0 0 8px var(--purple-light);
+  }
+  .boss-hint {
+    font-family: 'Rajdhani', sans-serif; font-size: 0.8rem;
+    color: #cc88ff; letter-spacing: 2px;
+    text-align: center; margin: 8px 0;
+    text-transform: uppercase;
+  }
+  .boss-question-card {
+    background: rgba(40,0,60,0.3);
+    border: 1px solid rgba(180,74,255,0.4);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    position: relative; z-index:1;
+  }
+  .boss-question-text {
+    font-family: 'Crimson Text', serif;
+    font-size: 1.05rem;
+    color: #f0d0ff;
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .btn-boss-confirm {
+    font-family: 'Cinzel', serif;
+    background: linear-gradient(135deg, #4a0070, #9a00d0);
+    border: 2px solid var(--purple-light);
+    color: #f0d0ff;
+    padding: 11px 28px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 0.9rem; letter-spacing: 2px;
+    box-shadow: 0 0 16px rgba(180,74,255,0.4);
+    transition: all 0.25s;
+    width: 100%;
+    margin-top: 10px;
+    text-transform: uppercase;
+    position: relative; z-index:1;
+  }
+  .btn-boss-confirm:hover {
+    box-shadow: 0 0 28px rgba(180,74,255,0.7);
+    transform: scale(1.02);
+  }
+
+  /* ══ LEVEL TRANSITION ══ */
+  .level-transition {
+    text-align: center; padding: 30px 20px;
+    background: rgba(8,14,26,0.98);
+    border: 1px solid var(--gold-dim);
+    border-radius: 8px;
+  }
+  .lt-icon { font-size: 3.5rem; margin-bottom: 10px; display: block;
+    animation: ltPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes ltPulse {
+    0%,100%{transform:scale(1);filter:drop-shadow(0 0 10px currentColor)}
+    50%{transform:scale(1.1);filter:drop-shadow(0 0 25px currentColor)}
+  }
+  .lt-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1.4rem; color: var(--gold-light);
+    filter: drop-shadow(0 0 10px var(--gold));
+    margin-bottom: 6px; letter-spacing: 2px;
+  }
+  .lt-subtitle {
+    font-family: 'Cinzel', serif; font-size: 0.85rem;
+    color: var(--blue-neon); letter-spacing: 4px; margin-bottom: 12px;
+  }
+  .lt-desc {
+    font-family: 'Crimson Text', serif; font-size: 1rem;
+    color: var(--text-main); line-height: 1.7; max-width: 500px; margin: 0 auto 18px;
+    font-style: italic;
+  }
+  .btn-continue {
+    font-family: 'Cinzel', serif; font-size: 0.9rem;
+    background: linear-gradient(135deg, #003a5c, #0077aa);
+    border: 1px solid var(--blue-neon);
+    color: var(--blue-neon);
+    padding: 12px 32px; cursor: pointer;
+    border-radius: 4px; letter-spacing: 2px;
+    box-shadow: 0 0 16px rgba(0,200,255,0.3);
+    transition: all 0.25s;
+    text-transform: uppercase;
+  }
+  .btn-continue:hover {
+    box-shadow: 0 0 28px rgba(0,200,255,0.6);
+    transform: scale(1.03);
+  }
+
+  /* ══ VICTORY ══ */
+  .victory-screen {
+    text-align: center; padding: 30px 20px;
+    background: rgba(8,14,26,0.98);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    box-shadow: 0 0 40px rgba(201,168,76,0.3);
+  }
+  .v-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.4rem,4vw,2.2rem);
+    background: linear-gradient(135deg, #c9a84c, #f0d070, #c9a84c);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    filter: drop-shadow(0 0 16px var(--gold));
+    margin-bottom: 8px; letter-spacing: 2px;
+  }
+  .v-score {
+    font-family: 'Cinzel', serif; font-size: 1.8rem;
+    color: var(--gold-light); margin: 10px 0;
+  }
+  .v-grade {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 2.5rem;
+    color: var(--blue-neon);
+    filter: drop-shadow(0 0 16px var(--blue-neon));
+    margin: 8px 0;
+  }
+  .victory-stats {
+    display: flex; gap: 20px; justify-content: center;
+    margin-top: 14px; flex-wrap: wrap;
+  }
+  .stat-box {
+    text-align: center;
+    border-radius: 6px;
+    padding: 12px 20px;
+  }
+  .stat-label {
+    font-family: 'Cinzel', serif; font-size: 0.75rem;
+    letter-spacing: 2px;
+  }
+  .stat-value {
+    font-family: 'Cinzel', serif; font-size: 1.4rem; color: #fff;
+    margin-top: 4px;
+  }
+  .btn-restart {
+    font-family: 'Cinzel Decorative', cursive; font-size: 0.9rem;
+    background: linear-gradient(135deg, #7a4500, #c9a84c);
+    border: 2px solid var(--gold);
+    color: #000; padding: 14px 36px;
+    cursor: pointer; border-radius: 4px;
+    box-shadow: 0 0 20px rgba(201,168,76,0.4);
+    transition: all 0.25s; margin-top: 14px;
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .btn-restart:hover { box-shadow: 0 0 36px rgba(201,168,76,0.7); transform: scale(1.03); }
+
+  /* ══ FX ══ */
+  #flash-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .gold-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 4px 0;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+  /* Audio control panel */
+  #audio-panel {
+    position: fixed; bottom: 18px; right: 18px; z-index: 9999;
+    background: rgba(8,14,26,0.92); border: 1px solid #c9a84c;
+    border-radius: 8px;
+    box-shadow: 0 0 12px rgba(201,168,76,0.3);
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px;
+  }
+  #mute-btn {
+    background: none; border: none;
+    color: #c9a84c; font-size: 1.3rem;
+    cursor: pointer; padding: 0; line-height: 1;
+  }
+  #mute-btn.muted { color: #555; }
+  #volume-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100px; height: 6px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    border-radius: 99px;
+    outline: none;
+    cursor: pointer;
+  }
+  #volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 6px rgba(201,168,76,0.6);
+    cursor: pointer;
+  }
+  #volume-slider::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    border: 1px solid var(--gold);
+    box-shadow: 0 0 6px rgba(201,168,76,0.6);
+    cursor: pointer;
+    border: none;
+  }
+  #volume-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    color: var(--gold-light);
+    min-width: 28px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starfield" style="position:fixed;inset:0;z-index:0;pointer-events:none;"></canvas>
+<div id="flash-overlay"></div>
+<div id="coin-burst"></div>
+
+<!-- ═══ BOTÓN PANTALLA COMPLETA (fijo) ═══ -->
+<div id="fullscreen-btn-container">
+  <button id="fullscreen-btn" title="Pantalla Completa">
+    <span class="fs-icon">⛶</span> <span class="fs-text">Pantalla Completa</span>
+  </button>
+</div>
+
+<div id="audio-panel">
+  <button id="mute-btn" title="Silenciar / Activar sonido">🔊</button>
+  <input type="range" id="volume-slider" min="0" max="100" value="50" title="Volumen">
+  <span id="volume-label">50%</span>
+</div>
+
+<div id="app">
+
+  <!-- ══ INTRO SCREEN ══ -->
+  <div id="screen-intro" class="screen active">
+    <div class="logo-main">⚔ CYBER TEMPLAR ⚔</div>
+    <div class="logo-sub">Guardianes del Último Nodo</div>
+    <span class="ornament">✦ ✦ ✦</span>
+
+    <svg class="knight-hero" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="kg" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00c8ff" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#003a5c" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <circle cx="60" cy="60" r="55" fill="url(#kg)"/>
+      <rect x="38" y="58" width="44" height="36" rx="6" fill="#1a2a4a" stroke="#00c8ff" stroke-width="1.5" filter="url(#glow)"/>
+      <rect x="56" y="62" width="8" height="22" fill="#c9a84c" opacity="0.9"/>
+      <rect x="48" y="68" width="24" height="8" fill="#c9a84c" opacity="0.9"/>
+      <ellipse cx="60" cy="48" rx="18" ry="20" fill="#1a2a4a" stroke="#00c8ff" stroke-width="1.5" filter="url(#glow)"/>
+      <rect x="48" y="42" width="24" height="10" rx="3" fill="#003a5c" stroke="#00c8ff" stroke-width="1"/>
+      <rect x="50" y="44" width="20" height="6" rx="2" fill="#00c8ff" opacity="0.4"/>
+      <circle cx="53" cy="47" r="2.5" fill="#00c8ff" filter="url(#glow)"/>
+      <circle cx="67" cy="47" r="2.5" fill="#00c8ff" filter="url(#glow)"/>
+      <ellipse cx="35" cy="62" rx="10" ry="8" fill="#1a2a4a" stroke="#c9a84c" stroke-width="1.2"/>
+      <ellipse cx="85" cy="62" rx="10" ry="8" fill="#1a2a4a" stroke="#c9a84c" stroke-width="1.2"/>
+      <rect x="92" y="28" width="4" height="50" rx="2" fill="#c0c0d0" stroke="#a0a0b0" stroke-width="0.5"/>
+      <rect x="86" y="38" width="16" height="4" rx="2" fill="#c9a84c"/>
+      <rect x="93" y="20" width="2" height="12" rx="1" fill="#e0e0f0"/>
+      <path d="M24 60 L24 85 L38 90 L38 60 Z" fill="#1a3a5a" stroke="#c9a84c" stroke-width="1.5"/>
+      <rect x="44" y="90" width="14" height="18" rx="4" fill="#142030" stroke="#00c8ff" stroke-width="1"/>
+      <rect x="62" y="90" width="14" height="18" rx="4" fill="#142030" stroke="#00c8ff" stroke-width="1"/>
+    </svg>
+
+    <p class="intro-lore">
+      «El año es 2047. La red global ha sido infiltrada por el Colectivo PHANTOM — una alianza de hackers cuánticos y dragones digitales que amenazan con colapsar las comunicaciones de la humanidad. Solo tú, un Caballero Templario de la Orden de la Última Milla, puedes restaurar los tres pilares sagrados: <strong style="color:var(--gold)">la Seguridad, la Conexión y la Nube</strong>. Tu cruzada comienza ahora.»
+    </p>
+
+    <div class="name-zone">
+      <span class="name-label">✦ Nombre del Caballero ✦</span>
+      <input type="text" id="player-name-input" class="name-input" placeholder="Escribe tu nombre..." maxlength="20">
+    </div>
+
+    <div class="name-zone" style="margin-bottom:0">
+      <span class="diff-label">✦ Rango de Batalla ✦</span>
+      <div class="diff-buttons">
+        <button class="diff-btn selected" data-diff="principiante">🛡 Principiante</button>
+        <button class="diff-btn" data-diff="avanzado">⚔ Avanzado</button>
+        <button class="diff-btn" data-diff="guardian">👑 Guardián Experto</button>
+      </div>
+      <span class="ornament" style="font-size:0.7rem;letter-spacing:4px;margin-top:4px;">SELECCIONA TU DESTINO</span>
+    </div>
+
+    <button class="btn-start" id="btn-start-game">⚔ COMENZAR LA CRUZADA ⚔</button>
+    <div class="gold-line" style="width:300px;margin-top:20px"></div>
+    <span style="font-family:'Rajdhani';font-size:0.72rem;color:var(--text-dim);letter-spacing:2px;margin-top:6px;">
+      UNIVERSIDAD DE PANAMÁ · EXTENSIÓN UNIVERSITARIA DE SONÁ · COMUNICACIÓN Y REDES 2
+    </span>
+  </div>
+
+  <!-- ══ GAME SCREEN ══ -->
+  <div id="screen-game" class="screen">
+
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-name" id="hud-name">SIR TEMPLAR</div>
+        <div class="hud-level" id="hud-level">⚔ NIVEL 1 · EL ESCUDO</div>
+      </div>
+      <div class="hud-center">
+        <div class="progress-label">MISIONES</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0 / 18</div>
+      </div>
+      <div class="hud-right">
+        <div class="hud-coins"><span class="coin-icon">🪙</span><span id="hud-coins">0</span></div>
+        <div class="lives" id="lives-display">
+          <span class="life">❤️</span><span class="life">❤️</span><span class="life">❤️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scene-panel" id="scene-panel">
+      <div class="scene-bg" id="scene-bg"></div>
+      <div class="scene-content">
+        <div class="scene-icon" id="scene-icon">🏰</div>
+        <div class="scene-title" id="scene-title">NIVEL 1: EL ESCUDO DE LA INFORMACIÓN</div>
+        <div class="scene-subtitle" id="scene-subtitle">CIBERSEGURIDAD · TRÍADA CIA</div>
+      </div>
+    </div>
+
+    <div class="dialogue-box" id="dialogue-box">
+      <div class="speaker-tag">⚔ ORÁCULO DE LA RED</div>
+      <div class="dialogue-text" id="dialogue-text">Cargando misión...</div>
+    </div>
+
+    <div id="question-zone"></div>
+    <div class="feedback" id="feedback-box"></div>
+    <button class="btn-next" id="btn-next">SIGUIENTE MISIÓN ▶</button>
+
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ══════════════════════════════════════════
+//  STARFIELD
+// ══════════════════════════════════════════
+(function(){
+  const c = document.getElementById('starfield');
+  const ctx = c.getContext('2d');
+  let w, h, stars = [];
+
+  function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+
+  function mkStars() {
+    stars = [];
+    for (let i = 0; i < 200; i++) stars.push({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.2 + 0.3,
+      op: Math.random() * 0.6 + 0.1,
+      spd: Math.random() * 0.012 + 0.004,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  let t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const grad = ctx.createRadialGradient(w*0.2, h*0.8, 0, w*0.2, h*0.8, w*0.6);
+    grad.addColorStop(0, 'rgba(0,80,160,0.06)');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad; ctx.fillRect(0,0,w,h);
+    const grad2 = ctx.createRadialGradient(w*0.8, h*0.2, 0, w*0.8, h*0.2, w*0.5);
+    grad2.addColorStop(0, 'rgba(80,0,120,0.06)');
+    grad2.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad2; ctx.fillRect(0,0,w,h);
+
+    t += 0.016;
+    stars.forEach(s => {
+      const alpha = s.op * (0.4 + 0.6 * Math.sin(t * s.spd * 60 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize(); mkStars(); draw();
+  window.addEventListener('resize', () => { resize(); mkStars(); });
+})();
+
+// ══════════════════════════════════════════
+//  FULLSCREEN BUTTON — CON DETECCIÓN DE IFRAME
+// ══════════════════════════════════════════
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const fsText = fullscreenBtn.querySelector('.fs-text');
+const container = document.getElementById('fullscreen-btn-container');
+
+// Detectar si estamos dentro de un iframe
+const isInIframe = window !== window.top;
+
+if (isInIframe) {
+  container.classList.add('iframe-mode');
+}
+
+function goFullscreen() {
+  // Si estamos dentro de un iframe, abrir en nueva pestaña
+  if (isInIframe) {
+    window.open(window.location.href, '_blank');
+    return;
+  }
+
+  // Si ya estamos en pantalla completa, salir
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+    return;
+  }
+
+  // Intentar fullscreen en la ventana actual
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {
+      // Si falla, abrir nueva ventana
+      window.open(window.location.href, '_blank');
+    });
+  } else {
+    window.open(window.location.href, '_blank');
+  }
+}
+
+// Actualizar el texto del botón según el estado de fullscreen
+function updateFullscreenButton() {
+  if (document.fullscreenElement) {
+    fsText.textContent = 'Salir';
+    fullscreenBtn.title = 'Salir de pantalla completa';
+  } else {
+    fsText.textContent = isInIframe ? 'Abrir en pantalla completa' : 'Pantalla Completa';
+    fullscreenBtn.title = isInIframe ? 'Abrir en nueva ventana para pantalla completa' : 'Pantalla completa';
+  }
+}
+
+fullscreenBtn.addEventListener('click', goFullscreen);
+
+// Escuchar cambios en el estado de fullscreen (para cuando se presiona ESC)
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+document.addEventListener('mozfullscreenchange', updateFullscreenButton);
+document.addEventListener('MSFullscreenChange', updateFullscreenButton);
+
+// Inicializar
+updateFullscreenButton();
+
+// ══════════════════════════════════════════
+//  GAME DATA
+// ══════════════════════════════════════════
+const LEVELS = [
+  {
+    id: 1,
+    title: "EL ESCUDO DE LA INFORMACIÓN",
+    subtitle: "CIBERSEGURIDAD · TRÍADA CIA",
+    icon: "🏰",
+    bgGradient: "linear-gradient(135deg,#0a1020,#1a0a30)",
+    intro: "Has llegado al Bastión Central de la Red. Las murallas digitales están bajo ataque constante. El Oráculo te habla: «Caballero, debes dominar los tres pilares sagrados de la Seguridad antes de poder avanzar. La Tríada CIA es tu escudo y tu espada. ¿Estás listo para el primer desafío?»",
+    questions: [
+      {
+        dialogue: "Un espía digital interceptó mensajes confidenciales sin modificarlos. Los datos llegaron intactos, pero la información fue robada. ¿Cuál pilar de la Tríada CIA fue vulnerado?",
+        options: ["Integridad — los datos fueron alterados en tránsito", "Confidencialidad — la información fue accedida por entidades no autorizadas", "Disponibilidad — el servicio fue interrumpido", "Autenticidad — la identidad del remitente fue falsificada"],
+        correct: 1,
+        feedback_ok: "⚔ ¡Correcto! La Confidencialidad garantiza que solo entidades autorizadas accedan a la información. Al interceptar sin modificar, el atacante vulneró exclusivamente este pilar mediante Eavesdropping/Sniffing.",
+        feedback_fail: "🛡 Error. La Integridad protege que los datos no sean alterados (los datos llegaron intactos). La Disponibilidad garantiza acceso al servicio. El pilar vulnerado fue la CONFIDENCIALIDAD — acceso no autorizado a la información."
+      },
+      {
+        dialogue: "Un sistema usa funciones matemáticas para verificar que archivos críticos no hayan sido modificados. Un ataque intentó alterar un reporte financiero, pero el sistema lo detectó. ¿Qué mecanismo de la Integridad lo hizo posible?",
+        options: ["ACLs (Listas de Control de Acceso)", "Algoritmos de Cifrado Simétrico como AES", "Funciones Hash como SHA-256 o SHA-3", "Protocolos HSRP/VRRP para alta disponibilidad"],
+        correct: 2,
+        feedback_ok: "🔐 ¡Impresionante! Las funciones Hash (SHA-256, SHA-3) generan una huella digital única de los datos. Cualquier modificación, por mínima que sea, cambia el hash completamente — detectando la manipulación.",
+        feedback_fail: "📖 Las ACLs protegen la Confidencialidad. AES es cifrado simétrico. HSRP/VRRP garantiza Disponibilidad. El mecanismo de INTEGRIDAD son las funciones HASH (SHA-256, SHA-3)."
+      },
+      {
+        dialogue: "Una botnet lanza millones de peticiones simultáneas contra los servidores, saturando el ancho de banda hasta derribar el servicio. ¿Qué tipo de ataque es este y qué pilar CIA ataca?",
+        options: ["Eavesdropping — ataca la Confidencialidad", "DDoS (Distributed Denial of Service) — ataca la Disponibilidad", "MitM (Man-in-the-Middle) — ataca la Integridad", "Spoofing de DNS — ataca la Autenticación"],
+        correct: 1,
+        feedback_ok: "⚡ ¡Victoria táctica! Un DDoS usa botnets para saturar recursos y derribar servicios, atacando directamente la DISPONIBILIDAD — el pilar que garantiza acceso a los recursos cuando se requieren.",
+        feedback_fail: "📖 Eavesdropping roba información (Confidencialidad). MitM modifica tráfico (Integridad). Este ataque con botnets que satura servicios es un DDoS y ataca la DISPONIBILIDAD."
+      },
+      {
+        dialogue: "Un atacante se posiciona entre el servidor bancario y el cliente, interceptando y modificando transacciones en tiempo real. Ambas partes creen comunicarse directamente. ¿Cómo se llama este ataque?",
+        options: ["Sniffing — Ataque Pasivo (solo observa)", "DoS — Ataque Activo (interrumpe servicio)", "Man-in-the-Middle (MitM) — Ataque Activo (modifica el flujo)", "Análisis de Tráfico — Ataque Pasivo (deduce patrones)"],
+        correct: 2,
+        feedback_ok: "🎯 ¡Diagnóstico correcto! El MitM es un Ataque ACTIVO: el atacante se interpone para interceptar, modificar e inyectar tráfico malicioso. Ataca tanto Integridad como Confidencialidad.",
+        feedback_fail: "📖 Sniffing y Análisis de Tráfico son ataques PASIVOS. DoS interrumpe servicio. El escenario describe un MitM — ATAQUE ACTIVO donde el atacante interpone y MODIFICA el flujo de datos."
+      },
+      {
+        dialogue: "Tu equipo propone instalar un sistema que inspeccione el contenido a nivel de aplicación (Capa 7), detecte intrusiones y aplique inteligencia de amenazas. ¿Qué dispositivo necesitas?",
+        options: ["Firewall Stateless — filtra por IP y puertos (Capa 3/4)", "VPN Site-to-Site con IPsec", "Next-Generation Firewall (NGFW) con DPI e IPS", "Switch administrado con VLANs"],
+        correct: 2,
+        feedback_ok: "🛡 ¡Decisión de arquitecto! El NGFW incorpora inspección profunda (DPI), prevención de intrusos (IPS), control de aplicaciones en Capa 7 e inteligencia de amenazas.",
+        feedback_fail: "📖 El Firewall Stateless solo ve IP/puertos. La VPN crea túneles. Los switches segmentan redes. Solo el NGFW combina DPI + IPS + control Capa 7 + inteligencia de amenazas."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "CRUZANDO LA ÚLTIMA MILLA",
+    subtitle: "INFRAESTRUCTURA DE ACCESO · xDSL · DOCSIS · xPON · 5G · SATÉLITES",
+    icon: "🌐",
+    bgGradient: "linear-gradient(135deg,#001a10,#002a40)",
+    intro: "Has superado el Bastión. Ahora debes cruzar los territorios de la Última Milla — el tramo más decisivo de la infraestructura. Aquí diferentes tecnologías compiten por conectar al ciudadano con el nodo central. El Oráculo advierte: «Caballero, elegir la tecnología correcta puede ser la diferencia entre la victoria y el aislamiento.»",
+    questions: [
+      {
+        dialogue: "Una aldea rural usa líneas de cobre del sistema telefónico antiguo. El proveedor quiere modernizar usando la misma infraestructura de cobre existente. ¿Qué familia de tecnologías utilizarían?",
+        options: ["xPON — Red de fibra óptica punto a multipunto", "DOCSIS — Estándar sobre redes de cable coaxial HFC", "xDSL — Digital Subscriber Line sobre par de cobre telefónico", "5G mmWave — Bandas de frecuencia ultra altas"],
+        correct: 2,
+        feedback_ok: "📡 ¡Correcto! xDSL aprovecha el par de cobre de la red telefónica tradicional usando multiplexación por división de frecuencia (FDM) para separar voz y datos, sin cambiar el cableado.",
+        feedback_fail: "📖 xPON usa fibra óptica nueva. DOCSIS usa cable coaxial de TV. 5G es inalámbrico. La tecnología que usa el PAR DE COBRE TELEFÓNICO es la familia xDSL (ADSL, VDSL2, G.fast)."
+      },
+      {
+        dialogue: "Una ciudad quiere fibra óptica hasta cada hogar (FTTH) con arquitectura pasiva (sin equipos activos en nodos intermedios). Un estándar entrega 10 Gbps simétricos. ¿Cuál es?",
+        options: ["DOCSIS 4.0 con modulación OFDM sobre coaxial", "XGS-PON — Red Óptica Pasiva de 10 Gbps simétricos", "GPON — 2.5 Gbps bajada / 1.25 Gbps subida", "4G LTE con conmutación de paquetes IP"],
+        correct: 1,
+        feedback_ok: "💡 ¡Perfecto! XGS-PON entrega 10 Gbps SIMÉTRICOS. La familia xPON usa splitters ópticos PASIVOS para compartir fibra en arquitectura punto a multipunto. GPON es más antiguo (2.5/1.25 Gbps).",
+        feedback_fail: "📖 DOCSIS 4.0 usa coaxial. GPON sí es fibra pasiva pero ofrece 2.5/1.25 Gbps. 4G es inalámbrico. El estándar con 10 Gbps SIMÉTRICOS en fibra pasiva es XGS-PON."
+      },
+      {
+        dialogue: "Una empresa quiere conectividad en zonas urbanas densas con latencias menores a 1ms, soporte masivo para IoT y segmentación virtual de la red física. ¿Qué tecnología inalámbrica lo permite?",
+        options: ["4G LTE — Basado en conmutación de paquetes IP con OFDM", "GEO Satelital — Satélites a 35,786 km de altura", "WiMAX — Microondas punto a multipunto con línea de vista", "5G — con mmWave, Network Slicing y soporte masivo IoT"],
+        correct: 3,
+        feedback_ok: "🚀 ¡Excelente! El 5G ofrece: bandas mmWave para alta densidad, latencias <1ms, Network Slicing (segmentación virtual) y soporte masivo para IoT. 4G LTE no tiene Network Slicing.",
+        feedback_fail: "📖 4G LTE no tiene Network Slicing ni <1ms latencia. GEO tiene latencia ~500-700ms (inviable para tiempo real). WiMAX requiere línea de vista. Solo el 5G combina mmWave + <1ms + Network Slicing + IoT masivo."
+      },
+      {
+        dialogue: "Un oceanógrafo necesita conectividad satelital de baja latencia en alta mar. Le ofrecen satélites GEO a 35,786 km o constelación LEO entre 500-1,200 km. ¿Cuál es la mejor opción?",
+        options: ["GEO — Amplia cobertura sin problemas de latencia para video en tiempo real", "LEO (ej. Starlink) — Latencia de 20-40ms, viable para tiempo real", "GEO — La latencia de 500-700ms es aceptable para cualquier aplicación", "Ambas tienen la misma latencia, la diferencia es solo la cobertura"],
+        correct: 1,
+        feedback_ok: "🛸 ¡Decisión de experto! Los satélites LEO (como Starlink) a 500-1,200 km logran latencias de 20-40ms — competitivas con tecnologías terrestres. Los GEO a 35,786 km tienen 500-700ms, imposible para tiempo real.",
+        feedback_fail: "📖 La latencia GEO de 500-700ms NO es aceptable para tiempo real. La distancia física importa: la señal viaja al satélite y regresa. Los satélites LEO a 500-1,200 km logran 20-40ms."
+      },
+      {
+        dialogue: "Una red HFC (Híbrida de Fibra y Coaxial) de televisión por cable quiere actualizarse para ofrecer velocidades de gigabits usando modulación OFDM. ¿Qué estándar es el adecuado?",
+        options: ["xDSL sobre el par de cobre telefónico existente", "DOCSIS 3.1 / 4.0 — Estándar para redes HFC de cable", "XGS-PON — Red óptica pasiva de fibra", "802.1X — Control de acceso a nivel de puerto"],
+        correct: 1,
+        feedback_ok: "📺 ¡Preciso! DOCSIS es el estándar para redes HFC de televisión por cable. DOCSIS 3.1 y 4.0 usan modulación OFDM sobre infraestructura coaxial/fibra para velocidades de gigabits.",
+        feedback_fail: "📖 xDSL usa cobre telefónico. XGS-PON es fibra pura. 802.1X es autenticación de red. El estándar para CABLE COAXIAL HFC es DOCSIS 3.1/4.0 con OFDM."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "EL TRONO DE LA NUBE Y EL IoT",
+    subtitle: "CLOUD COMPUTING · IaaS · PaaS · SaaS · MQTT · EDGE COMPUTING",
+    icon: "☁️",
+    bgGradient: "linear-gradient(135deg,#000820,#100a30)",
+    intro: "El último bastión. En el Trono de la Nube, las batallas son de arquitectura e inteligencia. El Colectivo PHANTOM ha infectado sistemas IoT y amenaza con colapsar los servicios en la nube. El Oráculo proclama: «Caballero, deberás conocer los modelos de servicio, los protocolos de las cosas y la arquitectura distribuida.»",
+    questions: [
+      {
+        dialogue: "Una startup quiere desplegar su aplicación web sin preocuparse por servidores, sistemas operativos ni bases de datos. Solo desean escribir código y que la plataforma gestione toda la infraestructura. ¿Qué modelo de nube necesitan?",
+        options: ["IaaS — Hardware virtualizado, gestionarán el SO ellos mismos", "SaaS — Usarán software ya listo como Microsoft 365", "PaaS — La plataforma gestiona SO y herramientas; ellos solo despliegan código", "On-Premise — Infraestructura física propia"],
+        correct: 2,
+        feedback_ok: "☁️ ¡Arquitectura perfecta! PaaS (Platform as a Service): el proveedor gestiona el SO, base de datos y herramientas. El equipo solo despliega código (Heroku, AWS Elastic Beanstalk, Google App Engine).",
+        feedback_fail: "📖 IaaS da hardware virtual pero ELLOS gestionarían el SO. SaaS es software listo para usar, no para desarrollar. On-Premise es infraestructura propia. El modelo donde la PLATAFORMA gestiona el SO y ellos suben código es PaaS."
+      },
+      {
+        dialogue: "Un departamento de RRHH quiere una herramienta de gestión de empleados sin instalar nada localmente, sin administrar servidores ni actualizaciones. Solo abren el navegador y usan la aplicación. ¿Qué modelo de nube es?",
+        options: ["IaaS — Infraestructura como Servicio con VMs en la nube", "PaaS — Plataforma de desarrollo con herramientas gestionadas", "SaaS — Software como Servicio, aplicación lista vía navegador", "Edge Computing — Procesamiento en el borde de la red"],
+        correct: 2,
+        feedback_ok: "✅ ¡Perfecto! SaaS (Software as a Service) es la entrega de una aplicación completamente funcional gestionada por el proveedor, accesible vía navegador. El usuario no gestiona nada técnico — como Microsoft 365, Google Workspace o Salesforce.",
+        feedback_fail: "📖 IaaS da hardware virtual (requiere gestión). PaaS es para desarrolladores. Edge Computing procesa datos cerca de la fuente. Aplicación lista, vía navegador, sin gestión técnica = SaaS."
+      },
+      {
+        dialogue: "Millones de sensores industriales IoT transmiten lecturas de temperatura cada 5 segundos. El protocolo HTTP consume demasiados recursos para dispositivos con batería limitada. ¿Qué protocolo ligero es el adecuado?",
+        options: ["HTTP/HTTPS — Protocolo web estándar", "MQTT — Protocolo pub/sub sobre TCP, diseñado para IoT con restricciones", "FTP — Protocolo de transferencia de archivos", "SMTP — Protocolo de correo electrónico"],
+        correct: 1,
+        feedback_ok: "📡 ¡Impecable! MQTT es un protocolo pub/sub (publicar/suscribir) sobre TCP, diseñado específicamente para dispositivos IoT con restricciones de energía y procesamiento. Ligero, eficiente y perfecto para sensores frecuentes.",
+        feedback_fail: "📖 HTTP es 'pesado' y consume demasiados recursos para IoT. FTP es para archivos. SMTP es para correo. Para IoT con restricciones, el protocolo correcto es MQTT (pub/sub sobre TCP)."
+      },
+      {
+        dialogue: "Una red de cámaras inteligentes genera terabytes de video. Enviar todo a la nube central satura el ancho de banda. Se propone procesar la detección de movimiento directamente en equipos locales. ¿Qué arquitectura resuelve esto?",
+        options: ["SaaS centralizado — Todo en la nube del proveedor", "IaaS con VMs en múltiples regiones geográficas", "Edge Computing — Nodos de procesamiento cerca de la fuente de datos", "Protocolo CoAP sobre UDP para reducir el tráfico"],
+        correct: 2,
+        feedback_ok: "🔄 ¡Arquitectura brillante! Edge Computing despliega nodos de procesamiento CERCA de la fuente (las cámaras) para decisiones locales inmediatas. Reduce el tráfico hacia la nube y minimiza la latencia.",
+        feedback_fail: "📖 SaaS e IaaS centralizan el procesamiento (el problema es ese). CoAP reduce el overhead del protocolo pero no el volumen de video. La solución es Edge Computing: procesar LOCALMENTE cerca de la fuente."
+      },
+      {
+        dialogue: "El IoT ha conectado miles de millones de dispositivos. El protocolo IPv4 se quedó sin direcciones. Para asignar una dirección única global a cada sensor del planeta, ¿qué tecnología de direccionamiento es obligatoria?",
+        options: ["NAT (Network Address Translation) — Reutilizar direcciones IPv4 privadas", "IPv6 — Espacio de direcciones de 128 bits para billones de dispositivos", "MAC Address — Usar la dirección física de cada dispositivo", "DHCP — Asignar IPs dinámicamente de un pool limitado"],
+        correct: 1,
+        feedback_ok: "🌐 ¡Victoria final! IPv6 con 128 bits provee prácticamente un número infinito de direcciones únicas — suficientes para cada dispositivo IoT del planeta. Su adopción es obligatoria para IoT a escala global.",
+        feedback_fail: "📖 NAT es un parche temporal sin escala global. MAC es una dirección física local, no enrutable en Internet. DHCP asigna IPs de pools limitados IPv4. La única solución GLOBAL para IoT es IPv6 con 128 bits."
+      }
+    ]
+  }
+];
+
+const BOSSES = [
+  {
+    name: "PHANTOM-7 · El Husmeador Cuántico",
+    subtitle: "JEFE DEL NIVEL 1 · HACKER DE DATOS",
+    icon: "🐉",
+    description: "¡ALARMA! El hacker cuántico PHANTOM-7 ha penetrado el perímetro. Usa ataques combinados de sniffing y suplantación. Para derrotarlo debes seleccionar las DOS respuestas correctas.",
+    question: "¿Cuáles son los DOS mecanismos que combinarías para proteger la Confidencialidad de los datos en tránsito Y verificar la identidad del remitente ante un ataque de Spoofing?",
+    options: [
+      "🔒 Cifrado Asimétrico (RSA/ECC) para firmas digitales y autenticación de identidad",
+      "🔥 Firewall Stateless — Filtrado por IP y puertos básicos",
+      "🔑 Cifrado Simétrico (AES) para proteger el contenido de los datos en tránsito",
+      "📡 Análisis de Tráfico pasivo para monitorear patrones"
+    ],
+    correct: [0, 2],
+    feedback_ok: "🏆 ¡JEFE DERROTADO! Combinación perfecta: AES (Simétrico) protege el contenido masivo en tránsito, mientras RSA/ECC (Asimétrico) autentica la identidad con firmas digitales. Esta es la base del cifrado híbrido.",
+    feedback_fail: "💀 El Jefe resiste. Un Firewall Stateless no cifra datos. El Análisis de Tráfico es un ataque pasivo, no una defensa. La combinación correcta es AES (protege contenido) + RSA/ECC (autenticación con firmas digitales)."
+  },
+  {
+    name: "DR4G0N-NET · El Devorador de Ancho de Banda",
+    subtitle: "JEFE DEL NIVEL 2 · BESTIA DE LA ÚLTIMA MILLA",
+    icon: "🔴",
+    description: "¡El Dragón Digital DR4G0N-NET ataca la infraestructura! Ha bloqueado las conexiones cableadas. Solo soluciones inalámbricas pueden salvar la red. Selecciona las DOS opciones correctas.",
+    question: "¿Cuáles son las DOS tecnologías inalámbricas que proveen conectividad de última milla con BAJA LATENCIA (apta para tiempo real) donde el despliegue físico de cable es inviable?",
+    options: [
+      "🛸 Satélites GEO (Geoestacionarios) a 35,786 km — alta cobertura y baja latencia",
+      "📶 5G con bandas mmWave — latencia <1ms en zonas urbanas densas",
+      "🌍 Satélites LEO (Starlink/Kuiper) a 500-1,200 km — latencia de 20-40ms",
+      "📞 xDSL ADSL sobre cobre — conexión simétrica de gigabits sin límite de distancia"
+    ],
+    correct: [1, 2],
+    feedback_ok: "⚡ ¡DRAGÓN DERROTADO! 5G mmWave ofrece latencia <1ms en zonas urbanas. Los satélites LEO (500-1,200 km) logran 20-40ms, viables para tiempo real. Los GEO tienen 500-700ms (inaceptable). xDSL tiene limitaciones de distancia.",
+    feedback_fail: "🔥 El Dragón resiste. Los GEO tienen latencia 500-700ms — inaceptable para tiempo real. xDSL no ofrece gigabits simétricos sin limitación de distancia. Las correctas son 5G mmWave + LEO (Starlink)."
+  },
+  {
+    name: "OMNIVORE · El Colectivo Fantasma Final",
+    subtitle: "JEFE DEL NIVEL 3 · SEÑOR DE LA NUBE OSCURA",
+    icon: "👾",
+    description: "¡EL JEFE FINAL! OMNIVORE ha infectado la arquitectura IoT y amenaza con colapsar toda la nube. Selecciona las DOS estrategias correctas para IoT a escala.",
+    question: "¿Cuáles son las DOS estrategias técnicas correctas para escalar una arquitectura IoT de millones de sensores minimizando la latencia y el consumo de ancho de banda hacia la nube central?",
+    options: [
+      "⚡ Edge Computing — Desplegar nodos de procesamiento cerca de los sensores para decisiones locales",
+      "🌐 Migración total a IPv4 con NAT masivo para direccionar todos los dispositivos",
+      "📡 Reemplazar HTTP por protocolos ligeros MQTT o CoAP en los dispositivos IoT",
+      "☁️ Centralizar todo el procesamiento en SaaS para máxima eficiencia"
+    ],
+    correct: [0, 2],
+    feedback_ok: "🏆 ¡VICTORIA TOTAL! Edge Computing procesa localmente (reduce latencia y tráfico) + MQTT/CoAP son protocolos ligeros optimizados para dispositivos con restricciones. IPv4/NAT no escala globalmente, y centralizar en SaaS crea el problema que queríamos resolver.",
+    feedback_fail: "💀 Casi. IPv4 con NAT no provee escalabilidad global (por eso IPv6 es mandatorio). Centralizar en SaaS satura el ancho de banda. Las soluciones correctas son Edge Computing + MQTT/CoAP."
+  }
+];
+
+// ══════════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════════
+const state = {
+  playerName: 'SIR TEMPLAR',
+  difficulty: 'principiante',
+  currentLevel: 0,
+  currentQuestion: 0,
+  phase: 'question',
+  coins: 0,
+  lives: 3,
+  answeredTotal: 0,
+  bossDefeated: [false, false, false],
+  bossSelected: [],
+};
+
+const TOTAL_SLOTS = 18;
+
+// ══════════════════════════════════════════
+//  DOM REFS
+// ══════════════════════════════════════════
+const elHudName     = document.getElementById('hud-name');
+const elHudLevel    = document.getElementById('hud-level');
+const elHudCoins    = document.getElementById('hud-coins');
+const elProgressF   = document.getElementById('progress-fill');
+const elProgressT   = document.getElementById('progress-text');
+const elLives       = document.getElementById('lives-display');
+const elSceneIcon   = document.getElementById('scene-icon');
+const elSceneTitle  = document.getElementById('scene-title');
+const elSceneSub    = document.getElementById('scene-subtitle');
+const elSceneBg     = document.getElementById('scene-bg');
+const elDialogue    = document.getElementById('dialogue-text');
+const elQZone       = document.getElementById('question-zone');
+const elFeedback    = document.getElementById('feedback-box');
+const elBtnNext     = document.getElementById('btn-next');
+
+// ══════════════════════════════════════════
+//  AUDIO ENGINE — Fantasía RPG Animada
+// ══════════════════════════════════════════
+const Audio = (() => {
+  let actx = null;
+  let masterGain = null;
+  let muted = false;
+  let userVolume = 0.5;
+  let ambientTimer = null;
+
+  function getCtx() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = actx.createGain();
+      masterGain.gain.value = userVolume;
+      masterGain.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function applyVolume() {
+    if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0 : userVolume, getCtx().currentTime, 0.05);
+  }
+
+  function osc(type, freq, start, dur, gainVal, detune = 0) {
+    if (muted) return;
+    const c = getCtx();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    if (detune) o.detune.setValueAtTime(detune, start);
+    o.connect(g); g.connect(masterGain);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(gainVal, start + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur - 0.01);
+    o.start(start);
+    o.stop(start + dur + 0.05);
+  }
+
+  function noise(start, dur, gainVal, lpFreq = 2000) {
+    if (muted) return;
+    const c = getCtx();
+    const bufSize = Math.ceil(c.sampleRate * dur);
+    const buf = c.createBuffer(1, bufSize, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = lpFreq;
+    const g = c.createGain();
+    src.connect(lp); lp.connect(g); g.connect(masterGain);
+    g.gain.setValueAtTime(gainVal, start);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur - 0.01);
+    src.start(start);
+    src.stop(start + dur + 0.05);
+  }
+
+  const STEP = 0.1071;
+  const STEPS_PER_BAR = 16;
+
+  const PROGRESSION = [
+    { bass: 73.42,  chord: [146.83, 174.61, 220.00] },
+    { bass: 58.27,  chord: [116.54, 146.83, 174.61] },
+    { bass: 87.31,  chord: [174.61, 220.00, 261.63] },
+    { bass: 65.41,  chord: [130.81, 164.81, 196.00] }
+  ];
+
+  const MELODY_PATTERNS = [
+    [0,0,587.33,0,0,0,698.46,0,0,880.00,0,0,698.46,0,587.33,0],
+    [0,0,466.16,0,0,0,554.37,0,0,698.46,0,0,554.37,0,466.16,0],
+    [0,0,698.46,0,0,0,880.00,0,0,1046.5,0,0,880.00,0,698.46,0],
+    [0,0,523.25,0,0,0,659.25,0,0,783.99,0,0,659.25,0,523.25,0]
+  ];
+
+  function sub808(freq, start, dur, gainVal) {
+    if (muted) return;
+    const c = getCtx();
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 1.6, start);
+    o.frequency.exponentialRampToValueAtTime(freq, start + 0.12);
+    o.connect(g); g.connect(masterGain);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(gainVal, start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.start(start); o.stop(start + dur + 0.05);
+  }
+
+  function darkBell(freq, start, dur, gainVal) {
+    osc('sine', freq, start, dur, gainVal);
+    osc('sine', freq * 2.01, start, dur * 0.6, gainVal * 0.3);
+    osc('triangle', freq * 0.5, start, dur, gainVal * 0.4);
+  }
+
+  function scheduleMeasure(t, chordIdx) {
+    if (muted) return;
+    const prog = PROGRESSION[chordIdx % PROGRESSION.length];
+    const melody = MELODY_PATTERNS[chordIdx % MELODY_PATTERNS.length];
+
+    sub808(prog.bass, t, STEP * 5, 0.22);
+    sub808(prog.bass * 1.335, t + STEP * 10, STEP * 3, 0.16);
+
+    prog.chord.forEach((f, i) => {
+      osc('sine',     f, t, STEP * STEPS_PER_BAR, 0.045, i * 3 - 3);
+      osc('sawtooth', f, t, STEP * STEPS_PER_BAR, 0.012, i * 5 - 5);
+    });
+
+    melody.forEach((f, i) => {
+      if (f > 0) darkBell(f, t + i * STEP, STEP * 2.2, 0.06);
+    });
+
+    for (let i = 0; i < STEPS_PER_BAR; i++) {
+      if (i === 14) {
+        noise(t + i * STEP,               STEP * 0.3, 0.05,  7000);
+        noise(t + i * STEP + STEP * 0.33, STEP * 0.3, 0.045, 7000);
+        noise(t + i * STEP + STEP * 0.66, STEP * 0.3, 0.04,  7000);
+      } else if (i % 2 === 0) {
+        noise(t + i * STEP, 0.03, 0.035, 6500);
+      } else {
+        noise(t + i * STEP, 0.02, 0.018, 6500);
+      }
+    }
+
+    noise(t, 0.09, 0.14, 250);
+    noise(t + STEP * 8, 0.08, 0.11, 250);
+  }
+
+  let measureCount = 0;
+
+  function ambientLoop() {
+    if (muted) return;
+    const c = getCtx();
+    const t = c.currentTime + 0.05;
+    scheduleMeasure(t, measureCount);
+    measureCount++;
+    ambientTimer = setTimeout(ambientLoop, STEP * STEPS_PER_BAR * 1000);
+  }
+
+  const sfx = {
+    correct() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      const mel = [392, 523.25, 659.25, 783.99];
+      mel.forEach((f, i) => {
+        osc('square',   f,   t + i*0.1, 0.3,  0.12);
+        osc('triangle', f*2, t + i*0.1, 0.25, 0.04);
+      });
+      osc('sine', 130.8, t, 0.5, 0.15);
+      noise(t, 0.06, 0.08, 4000);
+    },
+    wrong() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      const bad = [220, 185, 155, 130];
+      bad.forEach((f, i) => {
+        osc('sawtooth', f, t + i*0.08, 0.22, 0.12);
+      });
+      osc('square', 55, t, 0.45, 0.18);
+      noise(t, 0.12, 0.22, 600);
+    },
+    coin() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      osc('sine', 1318.5, t,      0.15, 0.2);
+      osc('sine', 1760,   t+0.04, 0.12, 0.16);
+      osc('sine', 2637,   t+0.07, 0.08, 0.10);
+      noise(t, 0.04, 0.06, 5000);
+    },
+    hover() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      osc('sine', 660, t, 0.05, 0.06);
+    },
+    click() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      osc('square', 330, t, 0.04, 0.10);
+      noise(t, 0.03, 0.08, 1500);
+    },
+    levelStart() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      const trum = [146.83, 174.61, 220.00, 293.66, 349.23, 440.00];
+      trum.forEach((f, i) => {
+        osc('sawtooth', f,   t + i*0.12, 0.4,  0.16);
+        osc('triangle', f*2, t + i*0.12, 0.3,  0.04);
+      });
+      noise(t, 0.5, 0.12, 5000);
+      osc('sine', 55, t, 0.25, 0.32);
+    },
+    bossAppear() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      const o1 = c.createOscillator();
+      const g1 = c.createGain();
+      o1.type = 'sawtooth';
+      o1.frequency.setValueAtTime(180, t);
+      o1.frequency.exponentialRampToValueAtTime(35, t + 1.8);
+      o1.connect(g1); g1.connect(masterGain);
+      g1.gain.setValueAtTime(0.3, t);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t + 2.0);
+      o1.start(t); o1.stop(t + 2.1);
+      noise(t, 1.2, 0.15, 300);
+      osc('square', 30, t + 0.2, 1.0, 0.12);
+      [0, 0.3, 0.6].forEach(d => {
+        osc('square', 660, t+d, 0.08, 0.09);
+        osc('square', 440, t+d+0.04, 0.06, 0.07);
+      });
+    },
+    bossDefeated() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      noise(t, 0.25, 0.4, 1200);
+      osc('sine', 55, t, 0.4, 0.42);
+      const epic = [146.83, 174.61, 220.00, 293.66, 349.23, 440.00, 587.33];
+      epic.forEach((f, i) => {
+        osc('sawtooth', f,   t + 0.2 + i*0.1, 0.45, 0.16);
+        osc('triangle', f*2, t + 0.2 + i*0.1, 0.35, 0.04);
+      });
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => sfx.coin(), 350 + i * 140);
+      }
+    },
+    victory() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      noise(t, 0.4, 0.5, 1800);
+      osc('sine', 55, t, 0.55, 0.48);
+      const hymn = [
+        [293.66,0],[349.23,0.2],[440.00,0.4],[587.33,0.6],
+        [698.46,0.9],[587.33,1.1],[440.00,1.3],[293.66,1.5],
+        [349.23,1.8],[440.00,2.0],[587.33,2.2],[698.46,2.5],[880.00,2.8]
+      ];
+      hymn.forEach(([f, d]) => {
+        osc('sawtooth', f,   t+d, 0.45, 0.12);
+        osc('sine',     f,   t+d, 0.45, 0.07);
+        osc('triangle', f*2, t+d, 0.3,  0.03);
+      });
+      [0, 0.4, 0.8, 1.2, 1.6, 2.0].forEach(d => {
+        osc('sine', 80, t+d, 0.15, 0.25);
+      });
+    },
+    transition() {
+      if (muted) return;
+      const c = getCtx(); const t = c.currentTime;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(800, t + 0.3);
+      o.connect(g); g.connect(masterGain);
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.start(t); o.stop(t + 0.4);
+      noise(t, 0.25, 0.06, 2000);
+    }
+  };
+
+  return {
+    sfx,
+    startAmbient() {
+      if (muted || ambientTimer) return;
+      measureCount = 0;
+      ambientLoop();
+    },
+    stopAmbient() {
+      if (ambientTimer) { clearTimeout(ambientTimer); ambientTimer = null; }
+    },
+    toggleMute() {
+      muted = !muted;
+      applyVolume();
+      if (muted) this.stopAmbient();
+      else this.startAmbient();
+      return muted;
+    },
+    setVolume(v) {
+      userVolume = Math.max(0, Math.min(1, v));
+      applyVolume();
+    },
+    isMuted() { return muted; }
+  };
+})();
+
+// ── Panel de audio ──
+const muteBtn      = document.getElementById('mute-btn');
+const volumeSlider  = document.getElementById('volume-slider');
+const volumeLabel   = document.getElementById('volume-label');
+
+muteBtn.addEventListener('click', () => {
+  const m = Audio.toggleMute();
+  muteBtn.textContent = m ? '🔇' : '🔊';
+  muteBtn.classList.toggle('muted', m);
+});
+
+volumeSlider.addEventListener('input', () => {
+  const v = parseInt(volumeSlider.value, 10);
+  volumeLabel.textContent = v + '%';
+  Audio.setVolume(v / 100);
+  if (v > 0 && Audio.isMuted()) {
+    Audio.toggleMute();
+    muteBtn.textContent = '🔊';
+    muteBtn.classList.remove('muted');
+  }
+});
+
+Audio.setVolume(volumeSlider.value / 100);
+
+// ── Hover sound ──
+document.addEventListener('mouseover', e => {
+  if (e.target.classList.contains('option-btn') && !e.target.disabled) {
+    Audio.sfx.hover();
+  }
+});
+
+// ══════════════════════════════════════════
+//  INTRO UI
+// ══════════════════════════════════════════
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.difficulty = btn.dataset.diff;
+    Audio.sfx.click();
+  });
+});
+
+document.getElementById('btn-start-game').addEventListener('click', () => {
+  Audio.sfx.click();
+  setTimeout(() => {
+    Audio.sfx.levelStart();
+    setTimeout(() => Audio.startAmbient(), 1600);
+  }, 80);
+  startGame();
+});
+
+// ══════════════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════════════
+function startGame() {
+  const nameInput = document.getElementById('player-name-input').value.trim();
+  state.playerName = nameInput || 'SIR TEMPLAR';
+  state.currentLevel = 0;
+  state.currentQuestion = 0;
+  state.coins = 0;
+  state.lives = 3;
+  state.answeredTotal = 0;
+  state.bossDefeated = [false, false, false];
+  state.phase = 'intro';
+
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+
+  updateHUD();
+  showLevelIntro(0, true);
+}
+
+function updateHUD() {
+  elHudName.textContent = '⚔ ' + state.playerName.toUpperCase();
+  const lvl = LEVELS[state.currentLevel];
+  elHudLevel.textContent = `⚔ NIVEL ${lvl.id} · ${lvl.title}`;
+  elHudCoins.textContent = state.coins;
+
+  const pct = Math.round((state.answeredTotal / TOTAL_SLOTS) * 100);
+  elProgressF.style.width = Math.min(100, pct) + '%';
+  elProgressT.textContent = state.answeredTotal + ' / ' + TOTAL_SLOTS;
+
+  const lifeEls = elLives.querySelectorAll('.life');
+  lifeEls.forEach((l, i) => l.classList.toggle('lost', i >= state.lives));
+}
+
+function updateScene(lvl) {
+  elSceneIcon.textContent  = lvl.icon;
+  elSceneTitle.textContent = `NIVEL ${lvl.id}: ${lvl.title}`;
+  elSceneSub.textContent   = lvl.subtitle;
+  elSceneBg.style.background = lvl.bgGradient;
+}
+
+function showLevelIntro(lvlIdx, isFirst) {
+  state.phase = 'intro';
+  const lvl = LEVELS[lvlIdx];
+  updateScene(lvl);
+
+  const icons   = ['🏰', '🌐', '☁️'];
+  const colors  = ['#c9a84c', '#00c8ff', '#b44aff'];
+  const labels  = ['EL ESCUDO DE LA INFORMACIÓN', 'CRUZANDO LA ÚLTIMA MILLA', 'EL TRONO DE LA NUBE Y EL IoT'];
+  const btnText = isFirst ? '⚔ ENTRAR AL BASTIÓN ⚔' : '⚔ AVANZAR AL NIVEL ⚔';
+
+  elQZone.innerHTML = `
+    <div class="level-transition">
+      <span class="lt-icon" style="color:${colors[lvlIdx]}">${icons[lvlIdx]}</span>
+      <div class="lt-title">NIVEL ${lvl.id}</div>
+      <div class="lt-subtitle">${labels[lvlIdx]}</div>
+      <div class="lt-desc">${lvl.intro}</div>
+      <button class="btn-continue" id="btn-begin-level">${btnText}</button>
+    </div>
+  `;
+
+  document.getElementById('btn-begin-level').addEventListener('click', () => {
+    Audio.sfx.click();
+    Audio.sfx.levelStart();
+    setTimeout(() => Audio.startAmbient(), 1400);
+    beginLevel();
+  });
+
+  elFeedback.style.display = 'none';
+  elBtnNext.classList.remove('show');
+  elDialogue.textContent = '« El Oráculo de la Red te guía hacia la misión. »';
+  updateHUD();
+}
+
+function beginLevel() {
+  state.phase = 'question';
+  state.currentQuestion = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  const lvl = LEVELS[state.currentLevel];
+  const q   = lvl.questions[state.currentQuestion];
+  const qNumDisplay = state.answeredTotal + 1;
+
+  elDialogue.textContent = q.dialogue;
+  elFeedback.style.display = 'none';
+  elBtnNext.classList.remove('show');
+
+  const letters = ['A','B','C','D'];
+  const opts = q.options.map((o, i) => `
+    <button class="option-btn" id="opt-${i}" data-idx="${i}">
+      <span class="opt-letter">${letters[i]}</span>${o}
+    </button>
+  `).join('');
+
+  elQZone.innerHTML = `
+    <div class="question-card">
+      <div class="question-number">
+        <span class="q-badge">MISIÓN ${qNumDisplay} / ${TOTAL_SLOTS}</span>
+        <span>NIVEL ${lvl.id} · PREGUNTA ${state.currentQuestion + 1} / ${lvl.questions.length}</span>
+      </div>
+      <div class="options-grid">${opts}</div>
+    </div>
+  `;
+
+  elQZone.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectAnswer(parseInt(btn.dataset.idx)));
+  });
+}
+
+function selectAnswer(idx) {
+  const lvl = LEVELS[state.currentLevel];
+  const q   = lvl.questions[state.currentQuestion];
+
+  elQZone.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  const optBtns = elQZone.querySelectorAll('.option-btn');
+  optBtns[q.correct].classList.add('correct');
+  if (idx !== q.correct) optBtns[idx].classList.add('wrong');
+
+  const isCorrect = idx === q.correct;
+  const reward = state.difficulty === 'guardian' ? 30 : state.difficulty === 'avanzado' ? 20 : 15;
+
+  if (isCorrect) {
+    state.coins += reward;
+    flashScreen('green');
+    Audio.sfx.correct();
+    setTimeout(() => Audio.sfx.coin(), 320);
+    showCoinBurst(4);
+    elFeedback.className = 'feedback correct-fb';
+    elFeedback.innerHTML = `<div class="fb-title">✅ ¡CORRECTO!</div>${q.feedback_ok}`;
+  } else {
+    state.lives = Math.max(0, state.lives - 1);
+    flashScreen('red');
+    Audio.sfx.wrong();
+    elFeedback.className = 'feedback wrong-fb';
+    elFeedback.innerHTML = `<div class="fb-title">❌ ERROR TÁCTICO</div>${q.feedback_fail}`;
+  }
+
+  elFeedback.style.display = 'block';
+  state.answeredTotal++;
+  updateHUD();
+  elBtnNext.classList.add('show');
+}
+
+elBtnNext.addEventListener('click', () => {
+  Audio.sfx.click();
+  Audio.sfx.transition();
+  advanceGame();
+});
+
+function advanceGame() {
+  const lvl = LEVELS[state.currentLevel];
+
+  if (state.phase === 'question') {
+    state.currentQuestion++;
+
+    if (state.currentQuestion >= lvl.questions.length) {
+      showBoss();
+      return;
+    }
+    showQuestion();
+
+  } else if (state.phase === 'boss') {
+    state.currentLevel++;
+    state.currentQuestion = 0;
+
+    if (state.currentLevel >= LEVELS.length) {
+      showVictory();
+    } else {
+      Audio.sfx.levelStart();
+      showLevelIntro(state.currentLevel, false);
+    }
+  }
+}
+
+function showBoss() {
+  state.phase = 'boss';
+  state.bossSelected = [];
+
+  Audio.stopAmbient();
+  setTimeout(() => Audio.sfx.bossAppear(), 80);
+
+  elBtnNext.classList.remove('show');
+  elFeedback.style.display = 'none';
+
+  const boss = BOSSES[state.currentLevel];
+  elDialogue.textContent = '⚠️ ' + boss.description;
+
+  const opts = boss.options.map((o, i) => `
+    <button class="option-btn" id="boss-opt-${i}" data-idx="${i}">${o}</button>
+  `).join('');
+
+  elQZone.innerHTML = `
+    <div class="boss-card">
+      <div class="boss-header">
+        <span class="boss-icon">${boss.icon}</span>
+        <div class="boss-name">${boss.name}</div>
+        <div class="boss-subtitle">${boss.subtitle}</div>
+        <div class="boss-hp-bar"><div class="boss-hp-fill" id="boss-hp" style="width:100%"></div></div>
+      </div>
+      <div class="boss-hint">⚔ SELECCIONA LAS 2 RESPUESTAS CORRECTAS ⚔</div>
+      <div class="boss-question-card">
+        <div class="boss-question-text">${boss.question}</div>
+        <div class="options-grid">${opts}</div>
+      </div>
+      <button class="btn-boss-confirm" id="btn-boss-confirm">⚡ ATACAR AL JEFE ⚡</button>
+    </div>
+  `;
+
+  elQZone.querySelectorAll('[id^="boss-opt-"]').forEach(btn => {
+    btn.addEventListener('click', () => toggleBossOption(parseInt(btn.dataset.idx)));
+  });
+
+  document.getElementById('btn-boss-confirm').addEventListener('click', confirmBoss);
+}
+
+function toggleBossOption(idx) {
+  const btn = document.getElementById('boss-opt-' + idx);
+  if (state.bossSelected.includes(idx)) {
+    state.bossSelected = state.bossSelected.filter(x => x !== idx);
+    btn.classList.remove('selected-boss');
+  } else {
+    if (state.bossSelected.length < 2) {
+      state.bossSelected.push(idx);
+      btn.classList.add('selected-boss');
+    }
+  }
+}
+
+function confirmBoss() {
+  if (state.bossSelected.length < 2) {
+    elDialogue.textContent = '⚠️ Debes seleccionar exactamente 2 respuestas para atacar al Jefe.';
+    return;
+  }
+
+  Audio.sfx.click();
+
+  const boss = BOSSES[state.currentLevel];
+  const correct = boss.correct;
+  const isCorrect = state.bossSelected.length === 2 &&
+    state.bossSelected.includes(correct[0]) &&
+    state.bossSelected.includes(correct[1]);
+
+  elQZone.querySelectorAll('[id^="boss-opt-"]').forEach(b => b.disabled = true);
+
+  correct.forEach(i => {
+    const btn = document.getElementById('boss-opt-' + i);
+    btn.classList.remove('selected-boss');
+    btn.classList.add('correct');
+  });
+  state.bossSelected.filter(i => !correct.includes(i)).forEach(i => {
+    const btn = document.getElementById('boss-opt-' + i);
+    btn.classList.remove('selected-boss');
+    btn.classList.add('wrong');
+  });
+
+  const confirmBtn = document.getElementById('btn-boss-confirm');
+  if (confirmBtn) confirmBtn.disabled = true;
+
+  const reward = state.difficulty === 'guardian' ? 60 : state.difficulty === 'avanzado' ? 45 : 30;
+
+  if (isCorrect) {
+    state.coins += reward;
+    flashScreen('purple');
+    showCoinBurst(6);
+    const hpBar = document.getElementById('boss-hp');
+    if (hpBar) hpBar.style.width = '0%';
+    setTimeout(() => Audio.sfx.bossDefeated(), 80);
+    elFeedback.className = 'feedback correct-fb';
+    elFeedback.innerHTML = `<div class="fb-title">🏆 ¡JEFE DERROTADO!</div>${boss.feedback_ok}`;
+  } else {
+    state.lives = Math.max(0, state.lives - 1);
+    flashScreen('red');
+    setTimeout(() => Audio.sfx.wrong(), 80);
+    elFeedback.className = 'feedback wrong-fb';
+    elFeedback.innerHTML = `<div class="fb-title">💀 EL JEFE RESISTE</div>${boss.feedback_fail}`;
+  }
+
+  elFeedback.style.display = 'block';
+  state.answeredTotal++;
+  updateHUD();
+  elBtnNext.classList.add('show');
+}
+
+function showVictory() {
+  state.phase = 'victory';
+  Audio.stopAmbient();
+  setTimeout(() => Audio.sfx.victory(), 200);
+
+  const maxCoins = TOTAL_SLOTS * (state.difficulty === 'guardian' ? 30 : state.difficulty === 'avanzado' ? 20 : 15);
+  const normalReward = state.difficulty === 'guardian' ? 30 : state.difficulty === 'avanzado' ? 20 : 15;
+  const trueMax = 15 * normalReward + 3 * (normalReward * 2);
+  const pct = Math.round((state.coins / trueMax) * 100);
+
+  let grade, gradeColor;
+  if      (pct >= 90) { grade = 'A+'; gradeColor = '#f0d070'; }
+  else if (pct >= 80) { grade = 'A';  gradeColor = '#00ff88'; }
+  else if (pct >= 70) { grade = 'B';  gradeColor = '#00c8ff'; }
+  else if (pct >= 60) { grade = 'C';  gradeColor = '#c9a84c'; }
+  else                { grade = 'D';  gradeColor = '#ff8844'; }
+
+  const epilogue = [
+    'El Colectivo PHANTOM ha sido disuelto. La red global respira bajo el escudo de la Tríada CIA.',
+    'Las líneas de la Última Milla vibran con señales limpias, desde el cobre hasta las constelaciones LEO.',
+    'El Trono de la Nube permanece erguido sobre arquitecturas Edge y protocolos ligeros.',
+    `${state.playerName}, Guardián de la Red, tu nombre quedará grabado en los registros del Orden Templario Digital.`
+  ].join(' ');
+
+  elQZone.innerHTML = `
+    <div class="victory-screen">
+      <div style="font-size:3rem;margin-bottom:10px;animation:ltPulse 2s infinite">🏆</div>
+      <div class="v-title">¡CRUZADA COMPLETADA!</div>
+      <div style="font-family:'Cinzel';font-size:0.9rem;color:var(--gold);letter-spacing:3px;margin-bottom:14px">
+        GUARDIÁN DE LA RED · ${state.playerName.toUpperCase()}
+      </div>
+      <div class="v-score">🪙 ${state.coins} Monedas de Honor</div>
+      <div class="v-grade" style="color:${gradeColor}">${grade}</div>
+      <div style="font-family:'Crimson Text';font-size:0.95rem;color:var(--text-main);line-height:1.7;max-width:500px;margin:14px auto;font-style:italic">
+        "${epilogue}"
+      </div>
+      <div class="victory-stats">
+        <div class="stat-box" style="background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.3)">
+          <div class="stat-label" style="color:var(--blue-neon)">RESPONDIDAS</div>
+          <div class="stat-value">${state.answeredTotal}</div>
+        </div>
+        <div class="stat-box" style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3)">
+          <div class="stat-label" style="color:var(--green-ok)">VIDAS</div>
+          <div class="stat-value">${state.lives} ❤️</div>
+        </div>
+        <div class="stat-box" style="background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.3)">
+          <div class="stat-label" style="color:var(--gold)">RANGO</div>
+          <div class="stat-value" style="color:var(--gold)">${state.difficulty.toUpperCase()}</div>
+        </div>
+      </div>
+      <button class="btn-restart" id="btn-restart-game">⚔ NUEVA CRUZADA ⚔</button>
+    </div>
+  `;
+
+  elDialogue.textContent = '« La red está a salvo. El Orden Templario Digital te honra, Guardián. »';
+  elFeedback.style.display = 'none';
+  elBtnNext.classList.remove('show');
+
+  document.getElementById('btn-restart-game').addEventListener('click', restartGame);
+
+  for (let i = 0; i < 7; i++) {
+    setTimeout(() => showCoinBurst(3), i * 300);
+  }
+}
+
+function restartGame() {
+  Audio.stopAmbient();
+  Audio.sfx.click();
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+}
+
+function flashScreen(color) {
+  const flash = document.getElementById('flash-overlay');
+  const colors = { green: '#00ff88', red: '#ff3333', purple: '#b44aff' };
+  flash.style.background = colors[color] || '#00ff88';
+  flash.style.opacity = '0.25';
+  setTimeout(() => { flash.style.opacity = '0'; }, 120);
+}
+
+function showCoinBurst(count = 4) {
+  const burst = document.getElementById('coin-burst');
+  burst.style.display = 'block';
+  burst.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'coin-particle';
+    p.textContent = '🪙';
+    p.style.left = (Math.random() * 60 - 30) + 'px';
+    p.style.animationDelay = (Math.random() * 0.3) + 's';
+    burst.appendChild(p);
+  }
+  setTimeout(() => { burst.style.display = 'none'; burst.innerHTML = ''; }, 1400);
+}
+</script>
+</body>
+</html>
